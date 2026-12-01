@@ -44,6 +44,7 @@ pub mod config_utils;
 pub mod dns_utils;
 pub mod file_utils;
 pub mod ipnet_utils;
+pub mod jwt_es512;
 pub mod mask_utils;
 pub mod pinyin_utils;
 pub mod process;

@@ -27,6 +27,10 @@ humantime = "2.4.0"
 sha2 = "0.11.0"
 # 国密 SM3：RustCrypto 官方实现（与 sha2 共用 digest 0.11 的 trait）
 sm3 = "0.5.0"
+# JWT ES512（P-521 + SHA-512）：签发方与验签方共用同一份实现，避免格式漂移
+p521 = "0.14.0"
+base64 = "0.22.1"
+serde_json = "1.0.154"
 hex = "0.4.3"
 dns-lookup = "4.0.2"
 tokio = { version = "1", features = ["macros", "signal", "process", "io-util", "sync", "rt", "time"] }
@@ -38,8 +42,3 @@ regex = "1.13.1"
 hickory-resolver = "0.26.3"
 # 姓名转拼音：只用到不带声调的 plain 读音，关掉多音字大表减小体积
 pinyin = { version = "0.11.0", default-features = false, features = ["plain"] }
-
-# 仅用于文档测试（doctest）中的序列化示例，不会进入发布产物，
-# 也不会成为下游使用方的依赖。serde_json 本就在 Cargo.lock 中（间接依赖）。
-[dev-dependencies]
-serde_json = "1.0.154"
