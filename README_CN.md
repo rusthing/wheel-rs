@@ -19,6 +19,8 @@
 - **校验与脱敏**：邮箱 / 手机号 / 身份证号 / 统一社会信用代码 / 银行卡号 / 树编码的正则校验，
   以及同名字段的展示用脱敏
 - **拼音工具**：中文姓名转全拼与简拼，常见多音字姓氏按姓氏读音处理
+- **摘要**：国密 SM3（GB/T 32905-2016），用于口令两级摘要与文件完整性校验
+- **JWT**：ES512（P-521 + SHA-512）签发与验签，签发方与验签方共用同一份实现
 - **序列化工具**：为 `Duration`、`IpNet`、`PathBuf`、`LevelFilter`、`Rotation`、`u64`、`Addr`、`Urn`、`Regex` 及其 `Option` / `Vec` 变体提供自定义 serde 实现
 
 ## 模块说明
@@ -85,6 +87,19 @@
 ### `pinyin_utils` 拼音工具模块
 - `name_pinyin`：中文姓名转 `(简拼, 全拼)`（张三 → `ZS` / `zhangsan`），常见多音字姓氏按姓氏读音处理
 
+### `sm3_utils` 摘要模块
+- `sm3` / `sm3_hex`：国密 SM3 摘要，输出定长 `[u8; 32]` 或小写十六进制串（覆盖官方测试向量）
+
+### `jwt_es512` JWT 模块
+- `load_signing_key` / `load_verifying_key` / `public_key_pem`：P-521 的 PKCS#8 / SPKI PEM 读写
+- `sign` / `verify` / `claim_str` / `new_nonce`：`{"alg":"ES512","typ":"JWT"}` 的 JWS，算法硬编码，并校验 `exp` / `nbf` / `aud` / `typ`
+- `verify` **不按 header 的 `alg` 分派**：header 必须解出固定值，从而挡掉 `alg=none` 与「公钥当 HMAC 密钥」两类经典漏洞
+
+### `tree_utils` 树编码模块
+- `is_valid` / `level` / `last_seq`：路径枚举树编码（`001` → `001002` → `001002003`）
+- `parent_code` / `root_code` / `ancestors` / `child_code` / `next_child_code`：纯字符串运算——字典序即前序，前缀 `LIKE` 取整棵子树
+- `is_child_of` / `is_descendant_of`：层级判断，不碰数据库
+
 ### `serde` 序列化模块
 通过 `#[serde(with = "...")]` 使用，例如：
 - `duration_serde` / `duration_option_serde` / `duration_option_option_serde`
@@ -106,7 +121,7 @@
 
 ```toml
 [dependencies]
-wheel-rs = "1.13"
+wheel-rs = "1.14"
 ```
 
 然后在您的代码中使用：

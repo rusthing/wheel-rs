@@ -18,6 +18,8 @@ A Rust utility library providing various helpful utilities for common tasks.
 - **String Utilities**: Camel case splitting, `snake_case` → `PascalCase`
 - **Validation & Masking**: Regex validation for email / mobile / ID card / USCC / bank card / tree codes, and display masking for the same fields
 - **Pinyin**: Chinese names to full pinyin and initials, with common polyphonic surnames handled
+- **Digest**: SM3 (GB/T 32905-2016) hash, used for two-level password digests and file integrity checks
+- **JWT**: ES512 (P-521 + SHA-512) signing and verification shared by issuers and verifiers
 - **Serialization**: Custom serde implementations for `Duration`, `IpNet`, `PathBuf`, `LevelFilter`, `Rotation`, `u64`, `Addr`, `Urn`, `Regex` and their `Option` / `Vec` variants
 
 ## Modules
@@ -81,6 +83,19 @@ A Rust utility library providing various helpful utilities for common tasks.
 ### `pinyin_utils`
 - `name_pinyin`: Chinese name to `(initials, full pinyin)` (`张三` → `ZS` / `zhangsan`), with common polyphonic surnames handled
 
+### `sm3_utils`
+- `sm3` / `sm3_hex`: SM3 digest as a fixed `[u8; 32]` or a lowercase hex string (official test vector covered)
+
+### `jwt_es512`
+- `load_signing_key` / `load_verifying_key` / `public_key_pem`: PKCS#8 / SPKI PEM key handling for P-521
+- `sign` / `verify` / `claim_str` / `new_nonce`: `{"alg":"ES512","typ":"JWT"}` JWS with a hard-coded algorithm, plus `exp` / `nbf` / `aud` / `typ` checks
+- `verify` never dispatches on the header's `alg`; the header must decode to the fixed value, which closes `alg=none` and "public key as HMAC secret"
+
+### `tree_utils`
+- `is_valid` / `level` / `last_seq`: path-enumeration tree codes (`001` → `001002` → `001002003`)
+- `parent_code` / `root_code` / `ancestors` / `child_code` / `next_child_code`: pure string arithmetic — lexicographic order is pre-order, a prefix `LIKE` fetches a whole subtree
+- `is_child_of` / `is_descendant_of`: hierarchy checks without touching a database
+
 ### `serde`
 Custom serialization/deserialization, used via `#[serde(with = "...")]`, e.g.:
 - `duration_serde` / `duration_option_serde` / `duration_option_option_serde`
@@ -102,7 +117,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-wheel-rs = "1.13"
+wheel-rs = "1.14"
 ```
 
 Then use it in your code:
